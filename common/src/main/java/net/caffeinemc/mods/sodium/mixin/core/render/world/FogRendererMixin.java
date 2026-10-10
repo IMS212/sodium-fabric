@@ -26,13 +26,7 @@ public class FogRendererMixin implements FogStorage {
     }
 
     @Inject(method = "setupFog", at = @At(value = "RETURN"))
-    private void sodium$storeFogParameters(Camera camera,
-                                           int renderDistanceInChunks,
-                                           DeltaTracker deltaTracker,
-                                           float darkenWorldAmount,
-                                           ClientLevel level,
-                                           CallbackInfoReturnable<Vector4f> cir,
-                                           @Local FogData fog) {
+    private void sodium$storeFogParameters(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir, @Local FogData fog) {
         this.parameters = new FogParameters(fog.color.x,
                 fog.color.y,
                 fog.color.z,

@@ -167,7 +167,7 @@ public class RenderSectionManager {
         } else {
             this.averageFrameDuration = MathUtil.exponentialMovingAverage(this.averageFrameDuration, this.lastFrameDuration, FRAME_DURATION_UPDATE_RATIO);
         }
-        this.averageFrameDuration = Mth.clamp(this.averageFrameDuration, 1_000_100, 100_000_000);
+        this.averageFrameDuration = Math.clamp(this.averageFrameDuration, 1_000_100, 100_000_000);
     }
 
     public void prepareRender() {

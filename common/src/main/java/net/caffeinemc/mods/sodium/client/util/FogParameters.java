@@ -12,4 +12,8 @@ public record FogParameters(float red, float green, float blue, float alpha, flo
     public FogParameters(Vector4f color, FogParameters old) {
         this(color.x, color.y, color.z, color.w, old.environmentalStart, old.environmentalEnd, old.renderStart, old.renderEnd);
     }
+
+    public Vector4f asVec4() {
+        return new Vector4f(red, green, blue, alpha);
+    }
 }

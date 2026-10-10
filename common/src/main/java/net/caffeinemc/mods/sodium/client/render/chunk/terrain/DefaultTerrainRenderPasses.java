@@ -20,4 +20,12 @@ public class DefaultTerrainRenderPasses {
             throw new IllegalArgumentException("Unknown terrain render pass");
         }
     }
+
+    public static TerrainRenderPass fromLayer(ChunkSectionLayer layer) {
+        return switch (layer) {
+            case SOLID -> SOLID;
+            case CUTOUT -> CUTOUT;
+            case TRANSLUCENT -> TRANSLUCENT;
+        };
+    }
 }

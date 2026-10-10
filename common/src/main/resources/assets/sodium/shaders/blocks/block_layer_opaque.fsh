@@ -10,28 +10,63 @@ layout(location = 1) in vec2 v_TexCoord; // The interpolated block texture coord
 layout(location = 2) in vec2 v_FragDistance; // The fragment's distance from the camera (cylindrical and spherical)
 layout(location = 3) in float fadeFactor;
 
-uniform sampler2D u_BlockTex; // The block texture
+uniform sampler2D Sampler0; // The block texture
+
+#ifdef IMPROVED_FOG
+uniform sampler2D SkySampler;
+uniform sampler2D CloudsSampler;
+uniform sampler2D CloudsDepthSampler;
+#endif
 
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor; // The output fragment for the color framebuffer
 #endif
 
-vec4 calculateFinalColor(vec4 color) {
-    #ifdef OIT_ACCUMULATE
-        color = sampleColorForAccumulation(color);
-        vec4 fogColor = vec4(u_FogColor.rgb * color.a, u_FogColor.a);
-    #else
-        vec4 fogColor = u_FogColor;
-    #endif
-
-    #ifdef OIT_ALPHA_ONLY
-    float factor = 1.0;
-    #else
-    float factor = fadeFactor;
-    #endif
-
-    return _linearFog(color, v_FragDistance, fogColor, u_EnvironmentFog, u_RenderFog, factor);
+#ifdef IMPROVED_FOG
+vec3 sampleBackgroundColor(ivec2 pixelCoords) {
+    vec3 skyColor = texelFetch(SkySampler, pixelCoords, 0).rgb;
+    vec4 cloudColor = texelFetch(CloudsSampler, pixelCoords, 0);
+    float cloudDepth = texelFetch(CloudsDepthSampler, pixelCoords, 0).r;
+    float cloudsBehind = step(cloudDepth, gl_FragCoord.z);
+    return mix(skyColor, cloudColor.rgb / (cloudColor.a > 0.0 ? cloudColor.a : 1.0), cloudColor.a * cloudsBehind);
 }
+#endif
+
+const float ENVIRONMENTAL_BACKGROUND_BLEND_START = 0.9;
+
+#ifndef OIT_ALPHA_ONLY
+vec4 calculateFinalColor(vec4 color) {
+    float environmentalValue = linear_fog_value(v_FragDistance.y, u_EnvironmentFog.x, u_EnvironmentFog.y);
+    float renderDistanceValue = linear_fog_value(v_FragDistance.x, u_RenderFog.x, u_RenderFog.y);
+
+    float environmentalBackgroundValue = smoothstep(ENVIRONMENTAL_BACKGROUND_BLEND_START, 1.0, environmentalValue);
+
+    float fogValue = max(environmentalValue, renderDistanceValue);
+
+    float backgroundFogValue = max(environmentalBackgroundValue, renderDistanceValue);
+
+    if (backgroundFogValue > 0.0 || fadeFactor < 1.0) {
+        #ifdef IMPROVED_FOG
+        vec3 backgroundColor = sampleBackgroundColor(ivec2(gl_FragCoord.xy));
+        vec3 targetColor = mix(u_FogColor.rgb, backgroundColor, backgroundFogValue);
+        #else
+        vec3 backgroundColor = u_FogColor.rgb;
+        vec3 targetColor = backgroundColor;
+        #endif
+        vec3 foggedColor = mix(color.rgb, targetColor, fogValue);
+        vec3 foggedFadedColor = mix(backgroundColor, foggedColor, fadeFactor);
+        color = vec4(foggedFadedColor, color.a);
+    } else {
+        color.rgb = mix(color.rgb, u_FogColor.rgb, fogValue);
+    }
+    #ifdef OIT_ACCUMULATE
+    color = sampleColorForAccumulation(color);
+    #endif
+
+    return color;
+}
+#endif
+
 vec4 sampleNearest(sampler2D source, vec2 uv, vec2 pixelSize, vec2 du, vec2 dv, vec2 texelScreenSize) {
     // Convert our UV back up to texel coordinates and find out how far over we are from the center of each pixel
     vec2 uvTexelCoords = uv / pixelSize;
@@ -96,7 +131,7 @@ vec4 sampleRGSS(sampler2D source, vec2 uv, vec2 pixelSize) {
 }
 
 void main() {
-    vec4 color = u_UseRGSS ? sampleRGSS(u_BlockTex, v_TexCoord, u_TexelSize) : sampleNearest(u_BlockTex, v_TexCoord, u_TexelSize);
+    vec4 color = u_UseRGSS ? sampleRGSS(Sampler0, v_TexCoord, u_TexelSize) : sampleNearest(Sampler0, v_TexCoord, u_TexelSize);
     color *= v_Color; // Apply per-vertex color modulator
 
 #ifdef ALPHA_CUTOUT

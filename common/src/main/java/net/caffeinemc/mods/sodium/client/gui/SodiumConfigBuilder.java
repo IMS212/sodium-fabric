@@ -2,7 +2,9 @@ package net.caffeinemc.mods.sodium.client.gui;
 
 import com.mojang.blaze3d.platform.*;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.ConfigState;
 import net.caffeinemc.mods.sodium.api.config.StorageEventHandler;
@@ -18,10 +20,7 @@ import net.caffeinemc.mods.sodium.client.gui.options.control.ControlValueFormatt
 import net.caffeinemc.mods.sodium.client.render.chunk.DeferMode;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.QuadSplittingMode;
 import net.minecraft.client.*;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
-import net.minecraft.client.renderer.texture.ReloadableTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
-import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.*;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -34,6 +33,7 @@ import org.lwjgl.opengl.GLCapabilities;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 // TODO: get initialValue from the vanilla options (it's private)
@@ -82,16 +82,30 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
         textureManager.registerAndLoad(SODIUM_ICON, new SodiumLogo());
     }
 
-    static class SodiumLogo extends ReloadableTexture {
+    static class SodiumLogo implements TextureProvider<TextureContents> {
         public SodiumLogo() {
-            super(SODIUM_ICON);
+            super();
         }
 
         @Override
-        public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
+        public TextureContents prepareState(ResourceManager resourceManager, Identifier identifier) throws IOException {
             try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png")) {
                 return new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(false, false, MipmapStrategy.AUTO, 0.1f));
             }
+        }
+
+        @Override
+        public TextureContents missingState() {
+            throw new IllegalStateException("how");
+        }
+
+        @Override
+        public TextureResources createTexture(TextureContents state, Identifier identifier) {
+            AddressMode addressMode = state.clamp() ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
+            FilterMode minMag = state.blur() ? FilterMode.LINEAR : FilterMode.NEAREST;
+            GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(addressMode, addressMode, minMag, minMag, false);
+            Objects.requireNonNull(identifier);
+            return TextureResources.from2dImage(identifier::toString, state.image(), sampler);
         }
     }
 

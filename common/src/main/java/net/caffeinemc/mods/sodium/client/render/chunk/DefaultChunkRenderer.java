@@ -1,5 +1,6 @@
 package net.caffeinemc.mods.sodium.client.render.chunk;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -113,11 +114,11 @@ public class DefaultChunkRenderer extends ShaderChunkRenderer {
                        CameraTransform camera,
                        FogParameters parameters,
                        boolean indexedRenderingEnabled, RenderPass pass,
-                       GpuSampler terrainSampler, GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo,
-                       @Nullable OitStage stage) {
+                       GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo,
+                       RenderPipeline pipeline) {
         if (!shouldDraw[DefaultTerrainRenderPasses.getPassIndex(renderPass)]) return;
 
-        super.begin(renderPass, parameters, terrainSampler, stage);
+        super.begin(renderPass, parameters, pipeline);
 
         final boolean useIndexedTessellation = renderPass.isTranslucent() && indexedRenderingEnabled;
 
@@ -132,8 +133,6 @@ public class DefaultChunkRenderer extends ShaderChunkRenderer {
 
         pass.setUniform("u_Globals", uniformData);
         pass.setUniform("u_SectionTimeInfo", sectionTimeInfo);
-        pass.setUniform("u_LightTex", Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-        pass.setUniform("u_BlockTex", renderPass.getAtlas(), terrainSampler);
 
         while (iterator.hasNext()) {
             ChunkRenderList renderList = iterator.next();

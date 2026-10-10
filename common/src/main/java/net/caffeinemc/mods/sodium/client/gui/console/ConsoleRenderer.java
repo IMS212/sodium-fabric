@@ -162,7 +162,7 @@ public class ConsoleRenderer {
     }
 
     private static double getAnimationProgress(double currentTime, double startTime, double endTime) {
-        return Mth.clamp(Mth.inverseLerp(currentTime, startTime, endTime), 0.0D, 1.0D);
+        return Math.clamp(Mth.inverseLerp(currentTime, startTime, endTime), 0.0D, 1.0D);
     }
 
     private static int weightAlpha(double scale) {

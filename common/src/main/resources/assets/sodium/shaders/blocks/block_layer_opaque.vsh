@@ -28,7 +28,7 @@ uniform uint u_RegionID;
 #endif
 
 #ifndef OIT_ALPHA_ONLY
-uniform sampler2D u_LightTex; // The light map texture sampler
+uniform sampler2D Sampler2; // The light map texture sampler
 #endif
 
 uvec3 _get_relative_chunk_coord(uint pos) {
@@ -63,7 +63,7 @@ void main() {
 
     // Add the light color to the vertex color, and pass the texture coordinates to the fragment shader
 #ifndef OIT_ALPHA_ONLY
-    v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);
+    v_Color = _vert_color * texture(Sampler2, _vert_tex_light_coord);
 #else
     v_Color = _vert_color;
 #endif

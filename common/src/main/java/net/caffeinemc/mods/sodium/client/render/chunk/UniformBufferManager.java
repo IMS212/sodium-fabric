@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.DynamicGpuDataStorage;
 import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 import net.minecraft.client.renderer.DynamicGpuDataStorageNonMapped;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureResources;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.system.MemoryStack;
@@ -106,7 +107,7 @@ public class UniformBufferManager {
         double subTexelPrecision = (1 << GPULimits.getSubTexelPrecisionBits());
         double subTexelOffset = 1.0f / CompactChunkVertex.TEXTURE_MAX_VALUE;
 
-        var textureAtlas = (TextureAtlasAccessor) Minecraft.getInstance()
+        var textureAtlas = (TextureResources) Minecraft.getInstance()
                 .getTextureManager()
                 .getTexture(TextureAtlas.LOCATION_BLOCKS);
 
@@ -116,9 +117,9 @@ public class UniformBufferManager {
                 fogParameters.red(), fogParameters.green(), fogParameters.blue(), fogParameters.alpha(),
                 fogParameters.environmentalStart(), fogParameters.environmentalEnd(),
                 fogParameters.renderStart(), fogParameters.renderEnd(),
-                1.0f / textureAtlas.sodium$getWidth(), 1.0f / textureAtlas.sodium$getHeight(),
-                (float) (subTexelOffset - (((1.0D / textureAtlas.sodium$getWidth()) / subTexelPrecision))),
-                (float) (subTexelOffset - (((1.0D / textureAtlas.sodium$getHeight()) / subTexelPrecision))),
+                1.0f / textureAtlas.texture().getWidth(0), 1.0f / textureAtlas.texture().getHeight(0),
+                (float) (subTexelOffset - (((1.0D / textureAtlas.texture().getWidth(0)) / subTexelPrecision))),
+                (float) (subTexelOffset - (((1.0D / textureAtlas.texture().getHeight(0)) / subTexelPrecision))),
                 (float) (1.0 / (Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 1000.0)),
                 Minecraft.getInstance().options.textureFiltering().get() == TextureFilteringMethod.RGSS ? 1 : 0
         ));

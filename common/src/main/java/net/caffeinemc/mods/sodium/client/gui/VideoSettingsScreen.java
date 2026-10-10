@@ -541,8 +541,8 @@ public class VideoSettingsScreen extends Screen implements ScreenPromptable, Scr
         int iconSize = height - margin * 2;
 
         var texture = Minecraft.getInstance().getTextureManager().getTexture(icon);
-        int w = texture.getTexture().getWidth(0);
-        int h = texture.getTexture().getHeight(0);
+        int w = texture.textureView().getWidth(0);
+        int h = texture.textureView().getHeight(0);
 
         x = x + margin;
         y = y + height / 2 - iconSize / 2;

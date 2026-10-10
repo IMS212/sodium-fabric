@@ -40,7 +40,6 @@
     "core.render.world.RenderBuffersMixin",
     "core.render.world.ViewAreaMixin",
     "core.world.VoxelShapeAccessor",
-    "core.world.biome.ClientLevelMixin",
     "core.world.chunk.PalettedContainerMixin",
     "core.world.chunk.SimpleBitStorageMixin",
     "core.world.chunk.ZeroBitStorageMixin",

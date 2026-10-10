@@ -2,7 +2,6 @@ package net.caffeinemc.mods.sodium.mixin.core.render.world;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -10,10 +9,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
-import net.caffeinemc.mods.sodium.client.util.GameRendererStorage;
-import net.caffeinemc.mods.sodium.client.util.IgnoringSectionRenderDispatcher;
-import net.caffeinemc.mods.sodium.client.util.IgnoringViewArea;
-import net.caffeinemc.mods.sodium.client.util.SodiumChunkSection;
+import net.caffeinemc.mods.sodium.client.render.chunk.SodiumRenderPipelines;
+import net.caffeinemc.mods.sodium.client.util.*;
 import net.caffeinemc.mods.sodium.client.world.LevelRendererExtension;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -26,8 +23,8 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
@@ -35,7 +32,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.block.LeavesBlock;
 import org.joml.Matrix4fc;
-import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
@@ -77,6 +73,9 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
     @Shadow
     @Final
     private boolean multiDrawIndirectAvailable;
+    @Shadow
+    @Final
+    private GameRenderer gameRenderer;
     @Unique
     private SodiumWorldRenderer renderer;
 
@@ -135,7 +134,7 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareChunkRenders(Lorg/joml/Matrix4fc;Z)Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;"))
-    private ChunkSectionsToRender getRenderState(LevelRenderer instance, Matrix4fc modelViewMatrix, boolean b, Operation<ChunkSectionsToRender> original, @Local Vector4f fogColor) {
+    private ChunkSectionsToRender getRenderState(LevelRenderer instance, Matrix4fc modelViewMatrix, boolean b, Operation<ChunkSectionsToRender> original) {
         var projectionMatrix = ((GameRendererStorage) Minecraft.getInstance().gameRenderer)
                 .sodium$getProjectionMatrix();
 
@@ -144,7 +143,7 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
 
         // update the fog color here with the actual fog color being used to render the sky, since the fog color that
         // SodiumWorldRenderer still has stored from FogRendererMixin is outdated.
-        this.renderer.updateFogColor(fogColor);
+        this.renderer.updateFogColor(((FogStorage) this.gameRenderer).sodium$getFogParameters().asVec4());
 
         this.renderer.prepareChunkRendering(this.matrices, pos.x, pos.y, pos.z);
         return new SodiumChunkSection(renderer, matrices, pos.x, pos.y, pos.z);
@@ -180,6 +179,11 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
         this.sectionOcclusionGraph .waitAndReset(this.viewArea);
 
         this.clearVisibleSections();
+    }
+
+    @Redirect(method = "executeOit", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;OIT_TERRAIN:Lnet/minecraft/client/renderer/oit/OitPipelineSet;"))
+    private OitPipelineSet sodium$changePipeline() {
+        return SodiumRenderPipelines.getOitProgram();
     }
 
     /**

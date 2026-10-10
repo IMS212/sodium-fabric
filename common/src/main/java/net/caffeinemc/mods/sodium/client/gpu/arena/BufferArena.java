@@ -1,5 +1,6 @@
 package net.caffeinemc.mods.sodium.client.gpu.arena;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.caffeinemc.mods.sodium.api.util.ColorARGB;
@@ -8,7 +9,8 @@ import net.caffeinemc.mods.sodium.client.util.MathUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -435,16 +437,16 @@ public abstract class BufferArena implements AllocatorBase {
     }
 
     private final Identifier textureId = Identifier.parse("sodium:buffer_debug_" + System.identityHashCode(this));
-    public final DynamicTexture texture = new DynamicTexture(this.textureId::toString, 200, 200, true);
+    public final NativeImage image = new NativeImage(200, 200, true);
+    public final TextureResources texture = TextureResources.from2dImage(this.textureId::toString, image);
 
     {
-        this.texture.getPixels().setPixelABGR(0, 0, 0xFFFFFFFF);
-        this.texture.upload();
+        this.image.setPixelABGR(0, 0, 0xFFFFFFFF);
+        this.image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture());
         Minecraft.getInstance().getTextureManager().register(this.textureId, this.texture);
     }
 
     public void renderDebugMap(GuiGraphicsExtractor graphics, int x, int y, int drawWidth, int drawHeight) {
-        var image = this.texture.getPixels();
         int width = image.getWidth();
         int height = image.getHeight();
 
@@ -493,7 +495,7 @@ public abstract class BufferArena implements AllocatorBase {
             seg = seg.getNext();
         }
 
-        this.texture.upload();
+        this.image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture());
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, this.textureId, x, y, 0, 0, drawWidth, drawHeight, 1, 1, 1, 1);
 

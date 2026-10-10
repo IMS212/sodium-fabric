@@ -131,7 +131,7 @@ public class SliderControl implements Control {
             var range = this.option.getSteppedValidator();
             int min = range.min();
             int max = range.max();
-            return Mth.clamp((double) (value - min) / (max - min), 0.0d, 1.0d);
+            return Math.clamp((double) (value - min) / (max - min), 0.0d, 1.0d);
         }
 
         private int getValueForThumbPosition() {
@@ -186,7 +186,7 @@ public class SliderControl implements Control {
         }
 
         private void setValueFromMouse(double d) {
-            this.setValue(Mth.clamp((d - (double) this.getSliderX()) / (double) Layout.SLIDER_WIDTH, 0.0D, 1.0D));
+            this.setValue(Math.clamp((d - (double) this.getSliderX()) / (double) Layout.SLIDER_WIDTH, 0.0D, 1.0D));
         }
 
         public void setValue(double newThumbPosition) {
