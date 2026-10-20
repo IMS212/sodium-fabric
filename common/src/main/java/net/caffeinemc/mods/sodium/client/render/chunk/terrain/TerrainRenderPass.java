@@ -29,12 +29,12 @@ public class TerrainRenderPass {
         return this.fragmentDiscard;
     }
 
-    public RenderPipeline getPipeline() {
-        return this.renderType.pipeline(false, false);
-    }
-
     public RenderTarget getTarget() {
         return Minecraft.getInstance().gameRenderer.mainRenderTarget();
+    }
+
+    public ChunkSectionLayer getLayer() {
+        return this.renderType;
     }
 
     public GpuTextureView getAtlas() {

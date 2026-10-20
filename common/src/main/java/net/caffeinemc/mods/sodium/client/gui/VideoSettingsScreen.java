@@ -24,7 +24,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
@@ -325,13 +325,17 @@ public class VideoSettingsScreen extends Screen implements ScreenPromptable, Scr
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        this.updateControls(mouseX, mouseY);
-
-        super.extractRenderState(graphics, this.prompt != null ? -1 : mouseX, this.prompt != null ? -1 : mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        this.updateControls(graphics.mouseX(), graphics.mouseY());
 
         if (this.prompt != null) {
-            this.prompt.extractRenderState(graphics, mouseX, mouseY, delta);
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
+
+        if (this.prompt != null) {
+            this.prompt.extractRenderState(graphics);
         } else {
             this.tooltip.render(graphics);
         }

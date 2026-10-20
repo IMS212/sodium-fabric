@@ -9,8 +9,11 @@ import net.caffeinemc.mods.sodium.client.gui.SodiumFpsPercentilesEntry;
 import net.caffeinemc.mods.sodium.client.gui.SodiumOptions;
 import net.caffeinemc.mods.sodium.client.services.PlatformRuntimeInformation;
 import net.caffeinemc.mods.sodium.mixin.features.gui.hooks.debug.DebugScreenEntriesAccessor;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugEntryNoop;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,20 +22,14 @@ import java.io.IOException;
 public class SodiumClientMod {
     private static SodiumOptions OPTIONS;
     private static final Logger LOGGER = LoggerFactory.getLogger("Sodium");
-    public static final Identifier SODIUM_DEBUG_ENTRY_FULL = Identifier.fromNamespaceAndPath("sodium", "debug_full");
-    public static final Identifier SODIUM_DEBUG_ENTRY_REDUCED = Identifier.fromNamespaceAndPath("sodium", "debug_reduced");
-    public static final Identifier SODIUM_DEBUG_ENTRY_BUFFER_ARENA = Identifier.fromNamespaceAndPath("sodium", "buffer_arena");
-    public static final Identifier SODIUM_FPS_PERCENTILES = Identifier.fromNamespaceAndPath("sodium", "fps_percentiles");
+    public static final ResourceKey<DebugScreenEntry> SODIUM_DEBUG_ENTRY_FULL = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("sodium", "debug_full"));
+    public static final ResourceKey<DebugScreenEntry> SODIUM_DEBUG_ENTRY_REDUCED = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("sodium", "debug_reduced"));
+    public static final ResourceKey<DebugScreenEntry> SODIUM_DEBUG_ENTRY_BUFFER_ARENA = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("sodium", "buffer_arena"));
+    public static final ResourceKey<DebugScreenEntry> SODIUM_FPS_PERCENTILES = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("sodium", "fps_percentiles"));
 
     private static String MOD_VERSION;
 
     public static void onInitialization(String version) {
-        var entries = DebugScreenEntriesAccessor.sodium$getEntries();
-        entries.put(SODIUM_DEBUG_ENTRY_FULL, new SodiumDebugEntry(true));
-        entries.put(SODIUM_DEBUG_ENTRY_REDUCED, new SodiumDebugEntry(false));
-        entries.put(SODIUM_DEBUG_ENTRY_BUFFER_ARENA, new DebugEntryNoop());
-        entries.put(SODIUM_FPS_PERCENTILES, new SodiumFpsPercentilesEntry());
-
         MOD_VERSION = version;
 
         OPTIONS = loadConfig();

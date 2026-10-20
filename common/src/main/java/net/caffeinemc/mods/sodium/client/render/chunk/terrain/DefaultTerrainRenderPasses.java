@@ -1,6 +1,7 @@
 package net.caffeinemc.mods.sodium.client.render.chunk.terrain;
 
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.pipeline.variant.TerrainRenderPipelineVariant;
 
 public class DefaultTerrainRenderPasses {
     public static final TerrainRenderPass SOLID = new TerrainRenderPass(ChunkSectionLayer.SOLID, false, false);
@@ -27,5 +28,16 @@ public class DefaultTerrainRenderPasses {
             case CUTOUT -> CUTOUT;
             case TRANSLUCENT -> TRANSLUCENT;
         };
+    }
+
+    public static TerrainRenderPass fromVariant(TerrainRenderPipelineVariant variant) {
+        if (variant.equals(TerrainRenderPipelineVariant.SOLID)) {
+            return SOLID;
+        } else if (variant.equals(TerrainRenderPipelineVariant.CUTOUT)) {
+            return CUTOUT;
+        } else if (variant.equals(TerrainRenderPipelineVariant.TRANSLUCENT)) {
+            return TRANSLUCENT;
+        }
+        throw new IllegalArgumentException();
     }
 }

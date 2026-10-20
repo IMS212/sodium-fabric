@@ -1,10 +1,10 @@
 import org.gradle.api.Project
 
 object BuildConfig {
-    val MINECRAFT_VERSION: String = "26.4-snapshot-3"
+    val MINECRAFT_VERSION: String = "26.4-snapshot-5"
     val NEOFORGE_VERSION: String = "26.3.0.12-beta"
-    val FABRIC_LOADER_VERSION: String = "0.19.5"
-    val FABRIC_API_VERSION: String = "0.162.2+26.4"
+    val FABRIC_LOADER_VERSION: String = "0.20.1"
+    val FABRIC_API_VERSION: String = "0.164.1+26.4"
     val SUPPORT_FRAPI : Boolean = true
 
     // https://semver.org/

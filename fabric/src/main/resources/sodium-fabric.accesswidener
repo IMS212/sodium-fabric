@@ -25,3 +25,4 @@ accessible method net/minecraft/client/resources/model/cuboid/ItemModelGenerator
 accessible class net/minecraft/client/resources/model/cuboid/ItemModelGenerator$SideDirection
 accessible method net/minecraft/client/resources/model/cuboid/ItemModelGenerator$SideDirection isHorizontal ()Z
 accessible method net/minecraft/client/renderer/chunk/ChunkSectionsToRender <init> (Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;I)V
+accessible field net/minecraft/client/renderer/chunk/ChunkSectionLayer variant Lnet/minecraft/client/renderer/pipeline/variant/TerrainRenderPipelineVariant;

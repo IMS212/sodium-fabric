@@ -9,7 +9,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.caffeinemc.mods.sodium.client.SodiumClientMod;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
-import net.caffeinemc.mods.sodium.client.render.chunk.SodiumRenderPipelines;
+import net.caffeinemc.mods.sodium.client.render.chunk.shader.SodiumRenderPipelines;
 import net.caffeinemc.mods.sodium.client.util.*;
 import net.caffeinemc.mods.sodium.client.world.LevelRendererExtension;
 import net.minecraft.client.Camera;
@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelManager;
@@ -179,11 +178,6 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
         this.sectionOcclusionGraph .waitAndReset(this.viewArea);
 
         this.clearVisibleSections();
-    }
-
-    @Redirect(method = "executeOit", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;OIT_TERRAIN:Lnet/minecraft/client/renderer/oit/OitPipelineSet;"))
-    private OitPipelineSet sodium$changePipeline() {
-        return SodiumRenderPipelines.getOitProgram();
     }
 
     /**

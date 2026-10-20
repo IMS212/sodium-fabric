@@ -29,6 +29,7 @@ import net.caffeinemc.mods.sodium.client.world.LevelSlice;
 import net.caffeinemc.mods.sodium.client.world.cloned.ChunkRenderContext;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.CrashReportUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -284,7 +285,7 @@ public class ChunkBuilderMeshingTask extends ChunkBuilderTask<ChunkBuildOutput> 
                 state = slice.getBlockState(pos);
             } catch (Exception ignored) {
             }
-            CrashReportCategory.populateBlockDetails(crashReportSection, slice, pos, state);
+            CrashReportUtil.populateBlockDetails(crashReportSection, slice, pos, state);
         }
 
         crashReportSection.setDetail("Chunk section", this.section);
