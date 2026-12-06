@@ -32,7 +32,9 @@ public interface ChunkRenderer {
      * @param sectionTimeInfo         The storage buffer containing fade timings
      * @param flags                   What vanilla handed us for this frame (OIT stage, fog, water mask)
      */
-    void render(ChunkRenderMatrices matrices, ChunkRenderListIterable renderLists, TerrainRenderPass terrainRenderPass, CameraTransform camera, FogParameters parameters, boolean indexedRenderingEnabled, RenderPass pass, GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo, ChunkRenderFlags flags);
+    void render(ChunkRenderMatrices matrices, ChunkRenderListIterable renderLists, TerrainRenderPass terrainRenderPass,
+                CameraTransform camera, FogParameters parameters, boolean indexedRenderingEnabled, RenderPass pass,
+                GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo, ChunkRenderFlags flags);
 
     /**
      * Rotates the data for a new frame.

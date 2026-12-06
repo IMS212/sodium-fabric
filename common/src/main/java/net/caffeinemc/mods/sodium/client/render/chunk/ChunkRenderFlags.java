@@ -8,5 +8,6 @@ import org.jspecify.annotations.Nullable;
  * samplers its own snapshot asks for, and the backend will happily throw if we pick a pipeline expecting ones that
  * were never bound.
  */
-public record ChunkRenderFlags(@Nullable OitStage stage, boolean improvedFog, boolean cloudsInFog, boolean useWaterMask) {
+public record ChunkRenderFlags(@Nullable OitStage stage, boolean improvedFog, boolean cloudsInFog,
+                               boolean useWaterMask) {
 }

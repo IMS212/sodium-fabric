@@ -37,10 +37,12 @@ public class SodiumChunkSection extends ChunkSectionsToRender {
                           boolean wireframe, @Nullable OitStage oitStage, boolean hasWaterMask) {
         if (layer == ChunkSectionLayer.SOLID) {
             var flags = new ChunkRenderFlags(null, improvedFog, cloudsInFog, hasWaterMask);
-            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.OPAQUE, this.matrices, this.x, this.y, this.z, flags);
+            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.OPAQUE, this.matrices,
+                    this.x, this.y, this.z, flags);
         } else if (layer == ChunkSectionLayer.TRANSLUCENT) {
             var flags = new ChunkRenderFlags(oitStage, improvedFog, cloudsInFog, hasWaterMask);
-            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.TRANSLUCENT, this.matrices, this.x, this.y, this.z, flags);
+            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.TRANSLUCENT, this.matrices,
+                    this.x, this.y, this.z, flags);
         }
     }
 }

@@ -1117,7 +1117,8 @@ public class RenderSectionManager {
             ));
         } else {
             addFact.accept("Chunk Builder", fact -> fact.value(String.format("S%02d/B%02d/T%02d",
-                    this.builder.getScheduledJobCount(), this.builder.getBusyThreadCount(), this.builder.getTotalThreadCount())
+                    this.builder.getScheduledJobCount(), this.builder.getBusyThreadCount(),
+                    this.builder.getTotalThreadCount())
             ));
         }
 
