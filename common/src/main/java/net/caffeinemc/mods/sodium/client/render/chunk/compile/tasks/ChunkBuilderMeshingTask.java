@@ -287,7 +287,11 @@ public class ChunkBuilderMeshingTask extends ChunkBuilderTask<ChunkBuildOutput> 
             } catch (Exception ignored) {
                 skip = true;
             }
-            if (!skip) CrashReportUtil.populateBlockDetails(crashReportSection, slice, pos, state);
+            if (skip) {
+                CrashReportUtil.populateBlockLocationDetails(crashReportSection, slice, pos);
+            } else {
+                CrashReportUtil.populateBlockDetails(crashReportSection, slice, pos, state);
+            }
         }
 
         crashReportSection.setDetail("Chunk section", this.section);
