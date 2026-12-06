@@ -293,8 +293,8 @@ public class SodiumWorldRenderer {
             this.renderLayer(matrices, DefaultTerrainRenderPasses.SOLID, x, y, z, this.lastFogParameters, pass, flags);
             this.renderLayer(matrices, DefaultTerrainRenderPasses.CUTOUT, x, y, z, this.lastFogParameters, pass, flags);
         } else if (group == ChunkSectionLayerGroup.TRANSLUCENT) {
-            this.renderLayer(matrices, DefaultTerrainRenderPasses.TRANSLUCENT, x, y, z, this.lastFogParameters, pass,
-                    flags);
+            this.renderLayer(matrices, DefaultTerrainRenderPasses.TRANSLUCENT,
+                    x, y, z, this.lastFogParameters, pass, flags);
         }
     }
 
