@@ -26,8 +26,6 @@ import net.caffeinemc.mods.sodium.client.util.FogParameters;
 import net.caffeinemc.mods.sodium.client.util.UInt32;
 import net.caffeinemc.mods.sodium.client.world.LevelRendererExtension;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.oit.OitStage;
-import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -116,10 +114,10 @@ public class DefaultChunkRenderer extends ShaderChunkRenderer {
                        FogParameters parameters,
                        boolean indexedRenderingEnabled, RenderPass pass,
                        GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo,
-                       @Nullable OitStage stage, boolean hasWaterMask) {
+                       ChunkRenderFlags flags) {
         if (!this.shouldDraw[DefaultTerrainRenderPasses.getPassIndex(renderPass)]) return;
 
-        super.begin(renderPass, stage, hasWaterMask);
+        super.begin(renderPass, flags);
 
         final boolean useIndexedTessellation = renderPass.isTranslucent() && indexedRenderingEnabled;
 

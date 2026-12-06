@@ -8,6 +8,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer;
+import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderFlags;
 import net.caffeinemc.mods.sodium.client.render.chunk.ChunkRenderMatrices;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
@@ -35,9 +36,11 @@ public class SodiumChunkSection extends ChunkSectionsToRender {
                           @Nullable IndexType defaultIndexType, boolean improvedFog, boolean cloudsInFog,
                           boolean wireframe, @Nullable OitStage oitStage, boolean hasWaterMask) {
         if (layer == ChunkSectionLayer.SOLID) {
-            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.OPAQUE, this.matrices, this.x, this.y, this.z, null, hasWaterMask);
+            var flags = new ChunkRenderFlags(null, improvedFog, cloudsInFog, hasWaterMask);
+            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.OPAQUE, this.matrices, this.x, this.y, this.z, flags);
         } else if (layer == ChunkSectionLayer.TRANSLUCENT) {
-            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.TRANSLUCENT, this.matrices, this.x, this.y, this.z, oitStage, hasWaterMask);
+            var flags = new ChunkRenderFlags(oitStage, improvedFog, cloudsInFog, hasWaterMask);
+            this.renderer.drawChunkLayer(renderPass, ChunkSectionLayerGroup.TRANSLUCENT, this.matrices, this.x, this.y, this.z, flags);
         }
     }
 }

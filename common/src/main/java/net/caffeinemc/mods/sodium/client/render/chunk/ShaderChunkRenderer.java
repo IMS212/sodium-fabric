@@ -6,10 +6,8 @@ import net.caffeinemc.mods.sodium.client.render.chunk.shader.ShaderCompilationPa
 import net.caffeinemc.mods.sodium.client.render.chunk.shader.SodiumTerrainPipelines;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.chunk.vertex.format.ChunkVertexType;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.oit.OitStage;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import org.jspecify.annotations.Nullable;
 
 public abstract class ShaderChunkRenderer implements ChunkRenderer {
     protected final ChunkVertexType vertexType;
@@ -22,8 +20,15 @@ public abstract class ShaderChunkRenderer implements ChunkRenderer {
         this.vertexFormat = vertexType.getVertexFormat();
     }
 
-    protected void begin(TerrainRenderPass pass, @Nullable OitStage stage, boolean hasWaterMask) {
-        ShaderCompilationParameters parameters = new ShaderCompilationParameters(pass, stage, Minecraft.getInstance().options.improvedFog().get(), Minecraft.getInstance().gameRenderer.useImprovedTransparency(), hasWaterMask, SodiumClientMod.options().performance.useSphericalRenderFog, this.vertexType);
+    protected void begin(TerrainRenderPass pass, ChunkRenderFlags flags) {
+        OitStage stage = flags.stage();
+
+        boolean improvedFog = flags.improvedFog() && (stage == null || stage == OitStage.ACCUMULATE);
+        boolean cloudsInFog = improvedFog && flags.cloudsInFog();
+        boolean useWaterMask = pass.isTranslucent() && flags.useWaterMask();
+
+        ShaderCompilationParameters parameters = new ShaderCompilationParameters(pass, stage, improvedFog, cloudsInFog,
+                useWaterMask, SodiumClientMod.options().performance.useSphericalRenderFog, this.vertexType);
         this.activeProgram = SodiumTerrainPipelines.compileProgram(parameters);
     }
 

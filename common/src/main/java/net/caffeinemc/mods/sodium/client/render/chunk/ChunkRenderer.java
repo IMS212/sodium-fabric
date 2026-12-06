@@ -8,8 +8,6 @@ import net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderListItera
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.TerrainRenderPass;
 import net.caffeinemc.mods.sodium.client.render.viewport.CameraTransform;
 import net.caffeinemc.mods.sodium.client.util.FogParameters;
-import net.minecraft.client.renderer.oit.OitStage;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The chunk render backend takes care of managing the graphics resource state of chunk render containers. This includes
@@ -32,10 +30,9 @@ public interface ChunkRenderer {
      * @param pass                    The block render pass to execute
      * @param uniformData             The buffer slice containing the uniform data for this frame
      * @param sectionTimeInfo         The storage buffer containing fade timings
-     * @param stage                   The OIT stage to render to, or null if it's not relevant
-     * @param hasWaterMask            Whether there is an entity drawing a water mask this frame
+     * @param flags                   What vanilla handed us for this frame (OIT stage, fog, water mask)
      */
-    void render(ChunkRenderMatrices matrices, ChunkRenderListIterable renderLists, TerrainRenderPass terrainRenderPass, CameraTransform camera, FogParameters parameters, boolean indexedRenderingEnabled, RenderPass pass, GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo, @Nullable OitStage stage, boolean hasWaterMask);
+    void render(ChunkRenderMatrices matrices, ChunkRenderListIterable renderLists, TerrainRenderPass terrainRenderPass, CameraTransform camera, FogParameters parameters, boolean indexedRenderingEnabled, RenderPass pass, GpuBufferSlice uniformData, GpuBuffer sectionTimeInfo, ChunkRenderFlags flags);
 
     /**
      * Rotates the data for a new frame.
