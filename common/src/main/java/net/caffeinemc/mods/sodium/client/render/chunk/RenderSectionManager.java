@@ -1115,19 +1115,24 @@ public class RenderSectionManager {
             addFact.accept("Tasks", fact -> fact.value(String.format("N0=%03d | N1=%03d | Def=%03d, Recv=%03d",
                     this.thisFrameBlockingTasks, this.nextFrameBlockingTasks, this.deferredTasks, this.buildResults.size())
             ));
+        } else {
+            addFact.accept("Chunk Builder", fact -> fact.value(String.format("S%02d/B%02d/T%02d",
+                    this.builder.getScheduledJobCount(), this.builder.getBusyThreadCount(), this.builder.getTotalThreadCount())
+            ));
         }
 
         if (verbose && PlatformRuntimeInformation.getInstance().isDevelopmentEnvironment()) {
             var meshTaskParameters = this.jobDurationEstimator.toString(ChunkBuilderMeshingTask.class);
             var sortTaskParameters = this.jobDurationEstimator.toString(ChunkBuilderSortingTask.class);
             var uploadDurationParameters = this.jobUploadDurationEstimator.toString(null);
-            //list.add(String.format("Duration: Mesh %s, Sort %s, Upload %s", meshTaskParameters, sortTaskParameters, uploadDurationParameters));
+            addFact.accept("Duration", fact -> fact.value(String.format("Mesh %s, Sort %s, Upload %s",
+                    meshTaskParameters, sortTaskParameters, uploadDurationParameters)));
 
             var sizeEstimates = new ReferenceArrayList<String>();
             for (var type : MeshResultSize.SectionCategory.values()) {
                 sizeEstimates.add(String.format("%s=%s", type, this.meshTaskSizeEstimator.toString(type)));
             }
-           // list.add(String.format("Size: %s", String.join(", ", sizeEstimates)));
+            addFact.accept("Size", fact -> fact.value(String.join(", ", sizeEstimates)));
         }
 
         if (this.sortBehavior != SortBehavior.OFF) {
@@ -1135,16 +1140,13 @@ public class RenderSectionManager {
         } else {
             addFact.accept("Sorting", fact -> fact.value("off"));
         }
-/*
+
         var cullState = this.pendingTask == null ? "Idle" : this.pendingTask.isDone() ? "Done" : "Running";
         var cullDuration = this.averageCullDurationNanos == -1 ? "?" : String.format("%.1fms", this.averageCullDurationNanos / 1_000_000.0);
         if (verbose) {
-            list.add(String.format("%s AC: %s (avg %s)", this.renderSections.getDebugInfo(), cullState, cullDuration));
-        } else {
-            list.add(String.format("Async Culling: %s (avg %s)", cullState, cullDuration));
+            addFact.accept("Section Queue", fact -> fact.value(this.renderSections.getDebugInfo()));
         }
-
-        return list;*/
+        addFact.accept("Async Culling", fact -> fact.value(String.format("%s (avg %s)", cullState, cullDuration)));
     }
 
     public void getChunksDebugString(BiConsumer<String, Consumer<DebugFact>> addFact) {
