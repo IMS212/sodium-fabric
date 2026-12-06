@@ -48,7 +48,11 @@ public class DebugEntryFpsMixin {
 
         sb.append(ChatFormatting.GRAY).append(" fps");
 
-        ((DebugScreenOverlayExtension) displayer).sodium$addPriorityLineLeft(sb.toString());
+        if (displayer instanceof DebugScreenOverlayExtension extension) {
+            extension.sodium$addPriorityLineLeft(sb.toString());
+        } else {
+            displayer.addPriorityLine(sb.toString());
+        }
     }
 
     @Unique
