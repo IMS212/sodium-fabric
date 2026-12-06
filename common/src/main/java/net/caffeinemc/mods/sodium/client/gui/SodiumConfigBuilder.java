@@ -21,11 +21,9 @@ import net.caffeinemc.mods.sodium.client.render.chunk.DeferMode;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.QuadSplittingMode;
 import net.minecraft.client.*;
 import net.minecraft.client.renderer.texture.*;
-import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL;
@@ -78,9 +76,9 @@ public class SodiumConfigBuilder implements ConfigEntryPoint {
     }
 
     public static void registerIcon(TextureManager textureManager) {
-        try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png")) {
-            var x = new TextureContents(NativeImage.read(inputStream), new TextureMetadataSection(false, false, MipmapStrategy.AUTO, 0.1f));
-            textureManager.registerProvider(SODIUM_ICON, new ExternalTextureProvider(TextureResources.from2dImage(() -> "Sodium icon", x.image())));
+        try (InputStream inputStream = SodiumConfigBuilder.class.getResourceAsStream("/config-icon.png");
+             NativeImage image = NativeImage.read(inputStream)) {
+            textureManager.registerProvider(SODIUM_ICON, new ExternalTextureProvider(TextureResources.from2dImage(() -> "Sodium icon", image)));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
