@@ -10,8 +10,6 @@ import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,8 +35,6 @@ public class SodiumTerrainPipelines {
     }
 
     private static RenderPipeline createShader(ShaderCompilationParameters parameters) {
-        List<String> constants = createShaderConstants(parameters);
-
         RenderPipeline.Snippet snippet = null;
 
         if (parameters.stage() == OitStage.ACCUMULATE) {
@@ -77,31 +73,26 @@ public class SodiumTerrainPipelines {
             }
         }
 
-        for (String s : constants) {
-            builder.withShaderDefine(s);
+        if (parameters.pass().isTranslucent() && parameters.useWaterMask()) {
+            builder.withBindGroupLayout(BindGroupLayouts.WATER_MASK_SAMPLER).withShaderDefine("CHECK_WATER_MASK");
         }
 
-        if (parameters.pass().isTranslucent()) {
-            if (parameters.useWaterMask()) {
-                builder.withBindGroupLayout(BindGroupLayouts.WATER_MASK_SAMPLER);
-                builder.withShaderDefine("CHECK_WATER_MASK");
-            }
-            builder.withShaderDefine("ALPHA_CUTOUT", 0.01f);
-        } else if (parameters.pass().supportsFragmentDiscard()) {
-            builder.withShaderDefine("ALPHA_CUTOUT", 0.5f);
-        }
+        addShaderDefines(builder, parameters);
 
         return builder.build();
     }
 
-    private static List<String> createShaderConstants(ShaderCompilationParameters parameters) {
-        List<String> defines = new ArrayList<>();
+    private static void addShaderDefines(RenderPipeline.Builder builder, ShaderCompilationParameters parameters) {
+        builder.withShaderDefine("USE_FOG");
 
-        defines.add("USE_FOG");
         if (parameters.useSphericalFog()) {
-            defines.add("USE_SPHERICAL_FOG");
+            builder.withShaderDefine("USE_SPHERICAL_FOG");
         }
 
-        return defines;
+        if (parameters.pass().isTranslucent()) {
+            builder.withShaderDefine("ALPHA_CUTOUT", 0.01f);
+        } else if (parameters.pass().supportsFragmentDiscard()) {
+            builder.withShaderDefine("ALPHA_CUTOUT", 0.5f);
+        }
     }
 }
