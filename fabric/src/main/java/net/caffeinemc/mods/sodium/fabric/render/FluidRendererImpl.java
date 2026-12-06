@@ -89,19 +89,22 @@ public class FluidRendererImpl extends FluidRenderer {
         this.defaultContext.setUp(this.colorProviderRegistry, this.defaultRenderer, level, blockState, fluidState, blockPos, offset, collector, meshBuilder, material, handler, hasModOverride, this.fluidStates);
 
         try {
+            // Fabric API hands us vanilla's FluidRenderer.Output now instead of a VertexConsumer per layer, so we
+            // catch each quad here and feed it to the fallback consumer. Vanilla only gives one shade value per
+            // quad, so it just gets baked into the tint.
             FluidRendering.render(this.fluidRenderer, handler, level, blockPos, new net.minecraft.client.renderer.block.FluidRenderer.Output() {
                 @Override
                 public void put(ChunkSectionLayer layer, float x, float y, float z, BakedQuad quad, int tintColor,
-                                int brightnesses, int lightCoords) {
+                                int shade, int lightCoords) {
                     var consumer = meshBuilder.asFallbackVertexConsumer(DefaultMaterials.forChunkLayer(layer), collector);
                     var normal = quad.direction().getUnitVec3f();
+                    int color = ColorARGB.mulRGB(tintColor, shade & 0xFF);
 
                     for (int i = 0; i < 4; i++) {
                         var pos = quad.position(i);
                         var uv = quad.packedUV(i);
-                        float brightness = ((brightnesses) & 0xFF) / 255.0f;
                         consumer.addVertex(x + pos.x(), y + pos.y(), z + pos.z())
-                                .setColor(ColorARGB.mulRGB(tintColor, brightness))
+                                .setColor(color)
                                 .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
                                 .setLight(lightCoords)
                                 .setNormal(normal.x(), normal.y(), normal.z());
